@@ -336,6 +336,7 @@ struct platform_data {
     bool speaker_lr_swap;
     bool fluence_sb_enabled;
     bool fluence_nn_enabled;
+    bool fluence_nn_multimic_enabled;
     int  fluence_type;
     int  fluence_mode;
     int  afe_loopback;
@@ -3461,6 +3462,7 @@ void *platform_init(struct audio_device *adev)
     my_data->external_mic = false;
     my_data->fluence_sb_enabled = false;
     my_data->fluence_nn_enabled = false;
+    my_data->fluence_nn_multimic_enabled = false;
     my_data->fluence_type = FLUENCE_NONE;
     my_data->fluence_mode = FLUENCE_ENDFIRE;
     my_data->ambisonic_capture = false;
@@ -3499,6 +3501,11 @@ void *platform_init(struct audio_device *adev)
     /* Check for Fluence NN Enablement */
     if (property_get_bool("ro.vendor.audio.sdk.fluence.nn.enabled",false))
         my_data->fluence_nn_enabled = true;
+
+    /* Check for Fluence NN on the dual and tri-mic devices */
+    if (my_data->fluence_nn_enabled &&
+        property_get_bool("ro.vendor.audio.sdk.fluence.nn.multimic.enabled", true))
+        my_data->fluence_nn_multimic_enabled = true;
 
     my_data->fluence_type = FLUENCE_NONE;
     if (property_get("ro.vendor.audio.sdk.fluencetype",
@@ -7271,7 +7278,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_enabled(struct platform_d
                 snd_device = SND_DEVICE_IN_SPEAKER_QMIC_AEC_NS;
             } else if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
                        (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-                    snd_device = my_data->fluence_nn_enabled ?
+                    snd_device = my_data->fluence_nn_multimic_enabled ?
                                     SND_DEVICE_IN_SPEAKER_TMIC_NN
                                     : SND_DEVICE_IN_SPEAKER_TMIC_AEC_NS;
             } else if ((my_data->fluence_type & FLUENCE_DUAL_MIC) &&
@@ -7281,7 +7288,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_enabled(struct platform_d
                 else
                     snd_device = my_data->fluence_sb_enabled ?
                                      SND_DEVICE_IN_SPEAKER_DMIC_AEC_NS_SB
-                                     : (my_data->fluence_nn_enabled ?
+                                     : (my_data->fluence_nn_multimic_enabled ?
                                         SND_DEVICE_IN_SPEAKER_DMIC_NN
                                         : SND_DEVICE_IN_SPEAKER_DMIC_AEC_NS);
             }
@@ -7300,7 +7307,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_enabled(struct platform_d
     } else if (compare_device_type(in_devices, AUDIO_DEVICE_IN_BUILTIN_MIC)) {
         if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
             (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-            snd_device = my_data->fluence_nn_enabled ?
+            snd_device = my_data->fluence_nn_multimic_enabled ?
                             SND_DEVICE_IN_HANDSET_TMIC_NN
                             : SND_DEVICE_IN_HANDSET_TMIC_AEC_NS;
             adev->acdb_settings |= TMIC_FLAG;
@@ -7308,7 +7315,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_enabled(struct platform_d
             (my_data->source_mic_type & SOURCE_DUAL_MIC)) {
             snd_device = my_data->fluence_sb_enabled ?
                              SND_DEVICE_IN_HANDSET_DMIC_AEC_NS_SB
-                             : (my_data->fluence_nn_enabled ?
+                             : (my_data->fluence_nn_multimic_enabled ?
                                 SND_DEVICE_IN_HANDSET_DMIC_NN
                                 : SND_DEVICE_IN_HANDSET_DMIC_AEC_NS);
             adev->acdb_settings |= DMIC_FLAG;
@@ -7342,7 +7349,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_disabled(struct platform_
                     snd_device = SND_DEVICE_IN_SPEAKER_QMIC_AEC_NS;
                 } else if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
                            (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-                        snd_device = my_data->fluence_nn_enabled ?
+                        snd_device = my_data->fluence_nn_multimic_enabled ?
                                          SND_DEVICE_IN_SPEAKER_TMIC_NN
                                          : SND_DEVICE_IN_SPEAKER_TMIC_AEC_NS;
                 } else if ((my_data->fluence_type & FLUENCE_DUAL_MIC) &&
@@ -7353,7 +7360,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_disabled(struct platform_
                     else
                         snd_device = my_data->fluence_sb_enabled ?
                                          SND_DEVICE_IN_SPEAKER_DMIC_AEC_NS_SB
-                                         : (my_data->fluence_nn_enabled ?
+                                         : (my_data->fluence_nn_multimic_enabled ?
                                             SND_DEVICE_IN_SPEAKER_DMIC_NN
                                             : SND_DEVICE_IN_SPEAKER_DMIC_AEC_NS);
                 }
@@ -7367,7 +7374,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_disabled(struct platform_
         } else if (compare_device_type(in_devices, AUDIO_DEVICE_IN_BUILTIN_MIC)) {
             if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
                 (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-                snd_device = my_data->fluence_nn_enabled ?
+                snd_device = my_data->fluence_nn_multimic_enabled ?
                                  SND_DEVICE_IN_HANDSET_TMIC_NN
                                  : SND_DEVICE_IN_HANDSET_TMIC_AEC_NS;
                 adev->acdb_settings |= TMIC_FLAG;
@@ -7376,7 +7383,7 @@ static snd_device_t get_snd_device_for_voice_comm_ecns_disabled(struct platform_
                 my_data->fluence_in_voice_comm) {
                 snd_device = my_data->fluence_sb_enabled ?
                                  SND_DEVICE_IN_HANDSET_DMIC_AEC_NS_SB
-                                 : (my_data->fluence_nn_enabled ?
+                                 : (my_data->fluence_nn_multimic_enabled ?
                                     SND_DEVICE_IN_HANDSET_DMIC_NN
                                     : SND_DEVICE_IN_HANDSET_DMIC_AEC_NS);
                 adev->acdb_settings |= DMIC_FLAG;
@@ -7618,7 +7625,7 @@ snd_device_t platform_get_input_snd_device(void *platform,
             } else {
                 if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
                     (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-                    snd_device = my_data->fluence_nn_enabled ?
+                    snd_device = my_data->fluence_nn_multimic_enabled ?
                                         SND_DEVICE_IN_HANDSET_TMIC_NN
                                         : SND_DEVICE_IN_HANDSET_TMIC;
                     adev->acdb_settings |= TMIC_FLAG;
@@ -7965,12 +7972,12 @@ snd_device_t platform_get_input_snd_device(void *platform,
                     snd_device = SND_DEVICE_IN_HANDSET_TMIC_FLUENCE_PRO;
                 } else if ((my_data->fluence_type & FLUENCE_TRI_MIC) &&
                            (my_data->source_mic_type & SOURCE_THREE_MIC)) {
-                    snd_device = my_data->fluence_nn_enabled ?
+                    snd_device = my_data->fluence_nn_multimic_enabled ?
                                     SND_DEVICE_IN_HANDSET_TMIC_NN
                                     : SND_DEVICE_IN_HANDSET_TMIC;
                 } else if ((my_data->fluence_type & FLUENCE_DUAL_MIC) &&
                     (my_data->source_mic_type & SOURCE_DUAL_MIC)) {
-                    snd_device = my_data->fluence_nn_enabled ?
+                    snd_device = my_data->fluence_nn_multimic_enabled ?
                                  SND_DEVICE_IN_HANDSET_DMIC_NN
                                  : SND_DEVICE_IN_HANDSET_DMIC;
                     platform_set_echo_reference(adev, true, out_devices);
