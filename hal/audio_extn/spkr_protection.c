@@ -109,6 +109,12 @@ enum sp_version {
 #define CALIB_FILE "/data/vendor/audio/audio.cal"
 #endif
 
+#ifdef __LP64__
+#define THERMAL_CLIENT_LIB_PATH "/vendor/lib64/libthermalclient.so"
+#else
+#define THERMAL_CLIENT_LIB_PATH "/vendor/lib/libthermalclient.so"
+#endif
+
 /*Time between retries for calibartion or intial wait time
   after boot up*/
 #define WAIT_TIME_SPKR_CALIB (60 * 1000 * 1000)
@@ -2278,7 +2284,7 @@ void spkr_prot_init(void *adev, spkr_prot_init_config_t spkr_prot_init_config_va
     pthread_mutex_init(&handle.mutex_spkr_prot, NULL);
     pthread_mutex_init(&handle.spkr_calib_cancelack_mutex, NULL);
     pthread_mutex_init(&handle.spkr_prot_thermalsync_mutex, NULL);
-    handle.thermal_handle = dlopen("/vendor/lib/libthermalclient.so",
+    handle.thermal_handle = dlopen(THERMAL_CLIENT_LIB_PATH,
             RTLD_NOW);
     if (!handle.thermal_handle) {
         ALOGE("%s: DLOPEN for thermal client failed", __func__);
