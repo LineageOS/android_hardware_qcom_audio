@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "901c5c18_fbfced2b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25732
+      },
+      "writtenOn": "2026-12-20T00:12:11Z",
+      "side": 1,
+      "message": "- Delete that useless Python script\n- Add `Assisted-by: LLM`",
+      "revId": "49825d1c985544aff9d9ff455efc344667b58a14",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
