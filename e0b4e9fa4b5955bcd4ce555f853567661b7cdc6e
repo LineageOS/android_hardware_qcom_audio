@@ -16,6 +16,24 @@
       "message": "are there no upstream changes for this?",
       "revId": "e0b4e9fa4b5955bcd4ce555f853567661b7cdc6e",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a498f1f0_6918e7b9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 26313
+      },
+      "writtenOn": "2026-12-22T14:10:53Z",
+      "side": 1,
+      "message": "I find only this https://github.com/LineageOS/android_hardware_qcom_audio/commit/c54efee758c526b2ba627064b7f25b20df4ac7a5\n\nBut without /hal/audio_extn/spkr_protection.c",
+      "parentUuid": "b79000fd_5ad723e9",
+      "revId": "e0b4e9fa4b5955bcd4ce555f853567661b7cdc6e",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
