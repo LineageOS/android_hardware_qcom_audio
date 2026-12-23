@@ -16,6 +16,23 @@
       "message": "The patch works correctly for the OnePlus 7 series.",
       "revId": "12001dce3302242f3ba6fe4f04392b33b7ba76b1",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "58da3e34_4e368d95",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4550
+      },
+      "writtenOn": "2026-12-23T19:32:11Z",
+      "side": 1,
+      "message": "Device should move the HAL to the expected path and/or switch to OSS audio HAL",
+      "revId": "12001dce3302242f3ba6fe4f04392b33b7ba76b1",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
