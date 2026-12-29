@@ -1,0 +1,108 @@
+From d431d8d1a2a16411b8c9b899c791a56f4fed6437 Mon Sep 17 00:00:00 2001
+From: Andrey Sprynga <rtx4d@aospa.co>
+Date: Tue, 29 Dec 2026 04:54:50 +0700
+Subject: [PATCH 3/3] hal: Select the streams for libadm in the HAL
+
+The 32-bit libadm ignores streams that are not low latency by their
+flags. The 64-bit one, only built for newer platforms, has no flags
+argument and takes over every stream it is given, and it stores the
+handles as pointers.
+
+Do the same check in the HAL and pass the handles sign extended, so
+both versions work.
+
+Assisted-by: LLM
+Change-Id: Idc1e801e36caca35956c8a6cef5ab53d119464cf
+---
+ hal/audio_hw.c                 |  6 ++++--
+ hal/audio_hw.h                 | 34 +++++++++++++++++++++++-----------
+ hal/voice_extn/compress_voip.c |  3 ++-
+ 3 files changed, 29 insertions(+), 14 deletions(-)
+
+diff --git a/hal/audio_hw.c b/hal/audio_hw.c
+index 186ed3add1..ace3b75398 100644
+--- a/hal/audio_hw.c
++++ b/hal/audio_hw.c
+@@ -586,7 +586,8 @@ static void register_out_stream(struct stream_out *out)
+ {
+     struct audio_device *adev = out->dev;
+     if (is_offload_usecase(out->usecase) ||
+-        !adev->adm_register_output_stream)
++        !adev->adm_register_output_stream ||
++        !adm_supports_output(out->flags))
+         return;
+ 
+     // register stream first for backward compatibility
+@@ -606,7 +607,8 @@ static void register_out_stream(struct stream_out *out)
+ static void register_in_stream(struct stream_in *in)
+ {
+     struct audio_device *adev = in->dev;
+-    if (!adev->adm_register_input_stream)
++    if (!adev->adm_register_input_stream ||
++        !adm_supports_input(in->flags))
+         return;
+ 
+     adev->adm_register_input_stream(adev->adm_data,
+diff --git a/hal/audio_hw.h b/hal/audio_hw.h
+index 9d7de51509..500c4accef 100755
+--- a/hal/audio_hw.h
++++ b/hal/audio_hw.h
+@@ -668,18 +668,30 @@ struct streams_io_cfg {
+ 
+ typedef void* (*adm_init_t)();
+ typedef void (*adm_deinit_t)(void *);
+-typedef void (*adm_register_output_stream_t)(void *, audio_io_handle_t, audio_output_flags_t);
+-typedef void (*adm_register_input_stream_t)(void *, audio_io_handle_t, audio_input_flags_t);
+-typedef void (*adm_deregister_stream_t)(void *, audio_io_handle_t);
+-typedef void (*adm_request_focus_t)(void *, audio_io_handle_t);
+-typedef void (*adm_abandon_focus_t)(void *, audio_io_handle_t);
+-typedef void (*adm_set_config_t)(void *, audio_io_handle_t,
+-                                         struct pcm *,
+-                                         struct pcm_config *);
+-typedef void (*adm_request_focus_v2_t)(void *, audio_io_handle_t, long);
++/* 64-bit libadm stores the handles as pointers, so pass them sign extended */
++typedef void (*adm_register_output_stream_t)(void *, long, audio_output_flags_t);
++typedef void (*adm_register_input_stream_t)(void *, long, audio_input_flags_t);
++typedef void (*adm_deregister_stream_t)(void *, long);
++typedef void (*adm_request_focus_t)(void *, long);
++typedef void (*adm_abandon_focus_t)(void *, long);
++typedef void (*adm_set_config_t)(void *, long, struct pcm *, struct pcm_config *);
++typedef void (*adm_request_focus_v2_t)(void *, long, long);
+ typedef bool (*adm_is_noirq_avail_t)(void *, int, int, int);
+-typedef void (*adm_on_routing_change_t)(void *, audio_io_handle_t);
+-typedef int (*adm_request_focus_v2_1_t)(void *, audio_io_handle_t, long);
++typedef void (*adm_on_routing_change_t)(void *, long);
++typedef int (*adm_request_focus_v2_1_t)(void *, long, long);
++
++/* 32-bit libadm only accepts these streams, 64-bit libadm leaves the check to the HAL */
++static inline bool adm_supports_output(audio_output_flags_t flags)
++{
++    const uint32_t ull_flags = AUDIO_OUTPUT_FLAG_FAST | AUDIO_OUTPUT_FLAG_RAW;
++
++    return (flags & ull_flags) == ull_flags;
++}
++
++static inline bool adm_supports_input(audio_input_flags_t flags)
++{
++    return (flags & AUDIO_INPUT_FLAG_FAST) != 0;
++}
+ 
+ struct audio_device {
+     struct audio_hw_device device;
+diff --git a/hal/voice_extn/compress_voip.c b/hal/voice_extn/compress_voip.c
+index 2ba1617f5a..f05f1ff868 100644
+--- a/hal/voice_extn/compress_voip.c
++++ b/hal/voice_extn/compress_voip.c
+@@ -691,7 +691,8 @@ static int voip_stop_call(struct audio_device *adev)
+             uc_info = node_to_item(node, struct audio_usecase, list);
+             out = uc_info->stream.out;
+             if (out && adev->adm_register_output_stream
+-                    && adev->adm_on_routing_change) {
++                    && adev->adm_on_routing_change
++                    && adm_supports_output(out->flags)) {
+                 adev->adm_register_output_stream(adev->adm_data,
+                                                  out->handle,
+                                                  out->flags);
+-- 
+2.56.0
+

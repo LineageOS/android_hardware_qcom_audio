@@ -668,18 +668,30 @@ struct streams_io_cfg {
 
 typedef void* (*adm_init_t)();
 typedef void (*adm_deinit_t)(void *);
-typedef void (*adm_register_output_stream_t)(void *, audio_io_handle_t, audio_output_flags_t);
-typedef void (*adm_register_input_stream_t)(void *, audio_io_handle_t, audio_input_flags_t);
-typedef void (*adm_deregister_stream_t)(void *, audio_io_handle_t);
-typedef void (*adm_request_focus_t)(void *, audio_io_handle_t);
-typedef void (*adm_abandon_focus_t)(void *, audio_io_handle_t);
-typedef void (*adm_set_config_t)(void *, audio_io_handle_t,
-                                         struct pcm *,
-                                         struct pcm_config *);
-typedef void (*adm_request_focus_v2_t)(void *, audio_io_handle_t, long);
+/* 64-bit libadm stores the handles as pointers, so pass them sign extended */
+typedef void (*adm_register_output_stream_t)(void *, long, audio_output_flags_t);
+typedef void (*adm_register_input_stream_t)(void *, long, audio_input_flags_t);
+typedef void (*adm_deregister_stream_t)(void *, long);
+typedef void (*adm_request_focus_t)(void *, long);
+typedef void (*adm_abandon_focus_t)(void *, long);
+typedef void (*adm_set_config_t)(void *, long, struct pcm *, struct pcm_config *);
+typedef void (*adm_request_focus_v2_t)(void *, long, long);
 typedef bool (*adm_is_noirq_avail_t)(void *, int, int, int);
-typedef void (*adm_on_routing_change_t)(void *, audio_io_handle_t);
-typedef int (*adm_request_focus_v2_1_t)(void *, audio_io_handle_t, long);
+typedef void (*adm_on_routing_change_t)(void *, long);
+typedef int (*adm_request_focus_v2_1_t)(void *, long, long);
+
+/* 32-bit libadm only accepts these streams, 64-bit libadm leaves the check to the HAL */
+static inline bool adm_supports_output(audio_output_flags_t flags)
+{
+    const uint32_t ull_flags = AUDIO_OUTPUT_FLAG_FAST | AUDIO_OUTPUT_FLAG_RAW;
+
+    return (flags & ull_flags) == ull_flags;
+}
+
+static inline bool adm_supports_input(audio_input_flags_t flags)
+{
+    return (flags & AUDIO_INPUT_FLAG_FAST) != 0;
+}
 
 struct audio_device {
     struct audio_hw_device device;
