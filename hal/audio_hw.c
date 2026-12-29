@@ -586,7 +586,8 @@ static void register_out_stream(struct stream_out *out)
 {
     struct audio_device *adev = out->dev;
     if (is_offload_usecase(out->usecase) ||
-        !adev->adm_register_output_stream)
+        !adev->adm_register_output_stream ||
+        !adm_supports_output(out->flags))
         return;
 
     // register stream first for backward compatibility
@@ -606,7 +607,8 @@ static void register_out_stream(struct stream_out *out)
 static void register_in_stream(struct stream_in *in)
 {
     struct audio_device *adev = in->dev;
-    if (!adev->adm_register_input_stream)
+    if (!adev->adm_register_input_stream ||
+        !adm_supports_input(in->flags))
         return;
 
     adev->adm_register_input_stream(adev->adm_data,

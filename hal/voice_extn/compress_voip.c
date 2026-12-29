@@ -691,7 +691,8 @@ static int voip_stop_call(struct audio_device *adev)
             uc_info = node_to_item(node, struct audio_usecase, list);
             out = uc_info->stream.out;
             if (out && adev->adm_register_output_stream
-                    && adev->adm_on_routing_change) {
+                    && adev->adm_on_routing_change
+                    && adm_supports_output(out->flags)) {
                 adev->adm_register_output_stream(adev->adm_data,
                                                  out->handle,
                                                  out->flags);
