@@ -4280,6 +4280,7 @@ int start_output_stream(struct stream_out *out)
                 ALOGE("%s: pcm stream not ready", __func__);
                 goto error_open;
             }
+            pcm_mmap_commit(out->pcm, 0, out->config.period_size);
             ATRACE_BEGIN("pcm_start");
             ret = pcm_start(out->pcm);
             ATRACE_END();
