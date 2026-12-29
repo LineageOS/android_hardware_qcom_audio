@@ -1,0 +1,32 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libadm",
+    vendor: true,
+
+    srcs: ["adm.c"],
+
+    cflags: [
+        "-fvisibility=hidden",
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+
+    include_dirs: ["external/tinyalsa/include"],
+
+    header_libs: ["libhardware_headers"],
+
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libtinyalsa",
+    ],
+
+    sanitize: {
+        integer_overflow: true,
+    },
+}
