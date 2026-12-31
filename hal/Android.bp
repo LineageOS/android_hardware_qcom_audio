@@ -80,6 +80,67 @@ target_board_platform_cc_library_shared {
         "true": ["-DSOUND_TRIGGER_ENABLED"],
         default: [],
     }) + select(soong_config_variable("ANDROID", "target_board_platform"), {
+        "msm8998": [
+            "-DPLATFORM_MSM8998",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=msm8998",
+        ],
+        "sdm660": [
+            "-DPLATFORM_MSMFALCON",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm660",
+        ],
+        "sdm710": [
+            "-DPLATFORM_SDM710",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm710",
+        ],
+        "sdm845": [
+            "-DPLATFORM_SDM845",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm845",
+        ],
+        "msmnile": [
+            "-DPLATFORM_MSMNILE",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=msmnile",
+        ],
+        "sm6150": [
+            "-DPLATFORM_MSMSTEPPE",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=sm6150",
+        ],
+        "trinket": [
+            "-DPLATFORM_TRINKET",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=trinket",
+        ],
+        "atoll": [
+            "-DPLATFORM_ATOLL",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=atoll",
+        ],
+        "kona": [
+            "-DPLATFORM_KONA",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=kona",
+        ],
+        "lito": [
+            "-DPLATFORM_LITO",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=lito",
+        ],
+        "bengal": [
+            "-DPLATFORM_BENGAL",
+            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+            "-DINCALL_STEREO_CAPTURE_ENABLED",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=bengal",
+        ],
         "lahaina": [
             "-DPLATFORM_LAHAINA",
             "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
