@@ -42,6 +42,7 @@
 #include <stdlib.h>
 #include <dlfcn.h>
 #include <log/log.h>
+#include <cutils/properties.h>
 #include <cutils/str_parms.h>
 #include "audio_hw.h"
 #include "platform.h"
@@ -1017,6 +1018,13 @@ void *hw_info_init(const char *snd_card_name)
         ALOGE("%s: Unsupported target %s:",__func__, snd_card_name);
         free(hw_info);
         hw_info = NULL;
+    }
+
+    if (hw_info) {
+        char value[PROPERTY_VALUE_MAX];
+
+        if (property_get("persist.vendor.audio.speaker.stereo", value, NULL) > 0)
+            hw_info->is_stereo_spkr = !strcmp(value, "true");
     }
 
     return hw_info;
